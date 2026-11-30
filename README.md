@@ -9,10 +9,11 @@
 
 | 入口 | 说明 | 访问方式 |
 | :--- | :--- | :--- |
-| **📄 在线作品集报告（3 页 A4 排版）** | 含系统架构图、三大核心算法、活动经济 ROI 审计图与 4 轮迭代复盘 | [`index.html`](./index.html)（开启 GitHub Pages 后支持浏览器直开） |
-| **🎮 交互式军师面板 Demo（零依赖）** | 浏览器直接体验 32 张牌 6 选 4 实时胜率、未入池筹码分离与 5 座位自动侧写 | [`demo.html`](./demo.html)（下载后双击或通过 GitHub Pages 直开） |
+| **📄 在线作品集报告（3 页 A4 排版）** | 含系统架构图、三大核心算法、活动经济 ROI 审计图与 4 轮迭代复盘 | [在线打开作品集](https://piaoyumin123-droid.github.io/sanguo-mouyi-advisor/) / [`index.html`](./index.html) |
+| **🎮 交互式算法试玩 Demo（无游戏环境验证）** | 浏览器沙盒版，支持「一键载入真实对局场景」体验实时胜率与高阶场 ICM | [在线打开 Demo](https://piaoyumin123-droid.github.io/sanguo-mouyi-advisor/demo.html) / [`demo.html`](./demo.html) |
+| **🖥️ macOS 原生全自动看屏 HUD 源码** | 实战零手动输入版（ScreenCaptureKit 截屏 + 33 模板 ZNCC `<1ms` 认牌） | [`src/mouyi_live_hud.swift`](./src/mouyi_live_hud.swift) |
+| **🐍 Python 量化核心引擎 & 单元测试** | 零依赖组合数学与博弈库，10/10 单元测试通过 | [`src/mouyi_engine.py`](./src/mouyi_engine.py) · [`tests/test_mouyi.py`](./tests/test_mouyi.py) |
 | **📋 规范驱动开发文档（SDD）** | 完整需求 EARS 验收条目（R1.1–R1.11）与原子任务闭环记录 | [`SPEC.md`](./SPEC.md) |
-| **🧪 单元测试套件（10/10 通过）** | 覆盖 35,960 组合恒等式、对手范围收窄、涨盲表与保三 ICM | [`tests/test_mouyi.py`](./tests/test_mouyi.py) |
 
 ---
 
@@ -27,7 +28,7 @@
    - **实机测试与 4 轮根因排查**：在真实对局中连续定位并推动根治关键缺陷——包括翻前未表态对手污染多路胜率（对 8 胜率被腰斩至 31.7% 遭误弃）、核对官方 `顺子 > 两对` 牌型序、排查 Retina 屏增兵橙红章误判弃牌等，并完成最终作品集梳理。
 
 2. **借助 Coding Agent 协同完成**：
-   - **多端代码实现与迭代**：Python 量化引擎（`mouyi_engine.py`）、零依赖单文件交互 Demo（`demo.html`）以及 macOS 原生看屏置顶悬浮窗（Swift + AppKit + ScreenCaptureKit + Vision + 33 模板 ZNCC 匹配，共 1,558 行）。
+   - **多端代码实现与迭代**：Python 量化引擎（`src/mouyi_engine.py`）、零依赖单文件交互 Demo（`demo.html`）以及 macOS 原生看屏置顶悬浮窗（`src/mouyi_live_hud.swift`，Swift + AppKit + ScreenCaptureKit + Vision + 33 模板 ZNCC 匹配，共 1,558 行）。
    - 全程由本人主导需求拆解、Review 核心公式与边界条件，并执行实机截图与单测闭环验收。
 
 ---
@@ -45,10 +46,13 @@
 
 ```text
 sanguo-mouyi-advisor/
-├── README.md              # 项目总览与本人/Agent 分工说明
-├── index.html             # 3 页 A4 商业级作品集网页版（支持一键打印高清 PDF）
-├── demo.html              # 零依赖离线交互式军师面板（浏览器即开即玩）
-├── SPEC.md                # SDD 规范驱动开发文档（R1.1–R1.11 需求与任务闭环）
+├── README.md                  # 项目总览与本人/Agent 分工说明
+├── index.html                 # 3 页 A4 商业级作品集网页版（支持一键打印高清 PDF）
+├── demo.html                  # 零依赖离线交互式军师面板（无游戏环境算法试玩）
+├── SPEC.md                    # SDD 规范驱动开发文档（R1.1–R1.11 需求与任务闭环）
+├── src/
+│   ├── mouyi_live_hud.swift   # macOS 原生全自动看屏悬浮 HUD（ScreenCaptureKit + ZNCC）
+│   └── mouyi_engine.py        # Python 3 组合数学与博弈核心引擎
 └── tests/
-    └── test_mouyi.py      # 10 项核心组合数学与博弈逻辑单元测试
+    └── test_mouyi.py          # 10 项核心组合数学与博弈逻辑单元测试
 ```
