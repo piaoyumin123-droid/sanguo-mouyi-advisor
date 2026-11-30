@@ -9,9 +9,12 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); padding:12px; line-height:1.45; }
   .wrap { max-width:1120px; margin:0 auto; }
-  .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid rgba(240,199,117,.35); padding-bottom:10px; margin-bottom:12px; }
+  .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid rgba(240,199,117,.35); padding-bottom:10px; margin-bottom:10px; }
   .top h1 { font-size:18px; color:var(--gold); }
   .top a, .btn { background:rgba(240,199,117,.14); border:1px solid var(--gold); color:var(--gold); padding:5px 11px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none; cursor:pointer; }
+  .btn.demo { background:#0f766e; border-color:#14b8a6; color:#fff; }
+  .note-bar { background:rgba(56,139,253,.12); border:1px solid rgba(56,139,253,.38); color:#cfe3ff; border-radius:8px; padding:8px 12px; font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .note-bar a { color:var(--gold); font-weight:700; }
   .banner { background:linear-gradient(135deg,#1b2230,#131822); border:1.5px solid var(--gold); border-radius:10px; padding:12px 14px; display:grid; grid-template-columns:230px 1fr; gap:14px; margin-bottom:12px; align-items:center; }
   @media(max-width:760px){ .banner{ grid-template-columns:1fr; } }
   .badge { text-align:center; padding:12px; border-radius:9px; background:#388bfd; color:#fff; }
@@ -50,10 +53,15 @@
       <h1>♟️ 三国谋弈 · 在线交互式策略军师 Demo</h1>
       <div style="font-size:11.5px;color:var(--sub);">官方牌型序（四条 &gt; 同花顺 &gt; 同花 &gt; 三条 &gt; 顺子 &gt; 两对 &gt; 一对 &gt; 散牌）· 分离底池 · 高阶场 [220,140,80] 精确 ICM</div>
     </div>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn demo" id="btnSample">🎲 一键载入真实对局场景</button>
       <a href="./index.html">📄 返回作品集报告</a>
       <button class="btn" id="btnReset">⚡ 清空牌面</button>
     </div>
+  </div>
+
+  <div class="note-bar">
+    <span>ℹ️ <strong>说明：</strong>受浏览器沙盒限制，本网页为<strong>无游戏环境下的算法交互试玩版</strong>（用于验证实时算牌与 ICM 逻辑）；实战使用的<strong>零手动输入全自动看屏版</strong>为 macOS 原生 Swift 应用（ScreenCaptureKit 截屏 + 33 模板 ZNCC &lt;1ms 认牌），完整源码见仓库 <a href="https://github.com/piaoyumin123-droid/sanguo-mouyi-advisor/blob/main/src/mouyi_live_hud.swift" target="_blank">src/mouyi_live_hud.swift</a>。</span>
   </div>
 
   <div class="banner">
@@ -69,7 +77,7 @@
         <div class="kpi"><div class="l">高阶场 ICM 安全线</div><div class="v" id="kReq">--%</div></div>
         <div class="kpi"><div class="l">补兵期望 (EV)</div><div class="v" id="kEv">--</div></div>
       </div>
-      <div class="reason" id="reasonBox">💡 点击下方 4×8 武将矩阵选择你的 2 张底牌（例如点选「魏8」「蜀8」），再点选公共牌或右侧对手动作，即可实时体验蒙特卡洛胜率与 ICM 决策引擎！</div>
+      <div class="reason" id="reasonBox">💡 点击右上角「🎲 一键载入真实对局场景」可立即体验 4 人泡沫期推演，或直接点选下方 4×8 武将矩阵自定义牌面！</div>
     </div>
   </div>
 
@@ -212,7 +220,6 @@ function solve(){
   let eqSum=0, runs=2400;
   const need = 4 - board.length;
   for(let r=0;r<runs;r++){
-    // Fisher-Yates partial shuffle
     const m = need + nOpp*2;
     for(let i=0;i<m;i++){
       const j = i + Math.floor(Math.random()*(rem.length-i));
@@ -279,6 +286,22 @@ for(let s=0;s<4;s++){
 }
 ["inPot","inUncom","inCall","inStack","inAlive"].forEach(id=>document.getElementById(id).addEventListener("input", solve));
 document.getElementById("btnReset").onclick=()=>{ for(const k of SLOTS) st.slots[k]=null; st.active="h0"; render(); };
+document.getElementById("btnSample").onclick=()=>{
+  // 载入真实 4 人泡沫期高阶场示例：我方底牌 魏8 蜀8，公共牌 吴6 魏6 魏7
+  st.slots = {h0:7, h1:15, b0:21, b1:5, b2:6, b3:null};
+  st.active = "b3";
+  document.getElementById("inPot").value = 8000;
+  document.getElementById("inUncom").value = 4000;
+  document.getElementById("inCall").value = 3000;
+  document.getElementById("inStack").value = 36000;
+  document.getElementById("inAlive").value = 4;
+  st.opps[0] = {id:2, name:"2号位(激进对手)", folded:false, agg:"raise", call:1, raise:3, allin:0, fold:1};
+  st.opps[1] = {id:3, name:"3号位(跟注站)", folded:false, agg:"passive", call:4, raise:0, allin:0, fold:1};
+  st.opps[2] = {id:4, name:"4号位(已弃牌)", folded:true, agg:"passive", call:0, raise:0, allin:0, fold:3};
+  st.opps[3] = {id:5, name:"5号位(已弃牌)", folded:true, agg:"passive", call:1, raise:0, allin:0, fold:2};
+  st.opps[4] = {id:6, name:"6号位(已弃牌)", folded:true, agg:"passive", call:0, raise:0, allin:0, fold:4};
+  render();
+};
 render();
 </script>
 </body>
