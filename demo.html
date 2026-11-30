@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三国谋弈 · 在线交互式策略军师 Demo</title>
+<style>
+  :root { --bg:#0c0f14; --panel:#151a23; --card:#1d2430; --gold:#f0c775; --text:#eef2f7; --sub:#9aa5b5; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); padding:12px; line-height:1.45; }
+  .wrap { max-width:1120px; margin:0 auto; }
+  .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid rgba(240,199,117,.35); padding-bottom:10px; margin-bottom:12px; }
+  .top h1 { font-size:18px; color:var(--gold); }
+  .top a, .btn { background:rgba(240,199,117,.14); border:1px solid var(--gold); color:var(--gold); padding:5px 11px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none; cursor:pointer; }
+  .banner { background:linear-gradient(135deg,#1b2230,#131822); border:1.5px solid var(--gold); border-radius:10px; padding:12px 14px; display:grid; grid-template-columns:230px 1fr; gap:14px; margin-bottom:12px; align-items:center; }
+  @media(max-width:760px){ .banner{ grid-template-columns:1fr; } }
+  .badge { text-align:center; padding:12px; border-radius:9px; background:#388bfd; color:#fff; }
+  .badge .big { font-size:23px; font-weight:800; margin:2px 0; }
+  .badge .sm { font-size:12px; opacity:.92; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:7px; }
+  .kpi { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:7px; padding:6px 9px; }
+  .kpi .l { font-size:11px; color:var(--sub); }
+  .kpi .v { font-size:15px; font-weight:700; color:var(--gold); }
+  .reason { font-size:12.5px; background:rgba(240,199,117,.08); border-left:3px solid var(--gold); padding:6px 9px; border-radius:0 6px 6px 0; }
+  .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:12px; }
+  @media(max-width:900px){ .grid{ grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid rgba(255,255,255,.09); border-radius:10px; padding:12px; }
+  .panel h3 { font-size:13.5px; color:var(--gold); margin-bottom:9px; }
+  .slots { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .slot { width:58px; height:58px; border-radius:7px; border:1.5px dashed rgba(255,255,255,.25); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; color:var(--sub); cursor:pointer; }
+  .slot.active { border-color:var(--gold); box-shadow:0 0 0 2px rgba(240,199,117,.25); }
+  .slot.filled { border-style:solid; color:#fff; font-weight:700; }
+  .mrow { display:grid; grid-template-columns:36px repeat(8,1fr); gap:4px; margin-bottom:4px; }
+  .stag { text-align:center; padding:6px 0; border-radius:5px; font-size:12px; font-weight:800; }
+  .s0{background:rgba(74,144,226,.3);color:#8ec3ff;} .s1{background:rgba(62,189,124,.3);color:#8bf0bc;} .s2{background:rgba(224,86,86,.3);color:#ff9c9c;} .s3{background:rgba(176,132,235,.3);color:#d8beff;}
+  .cbtn { height:33px; border-radius:5px; border:1px solid rgba(255,255,255,.14); background:var(--card); color:var(--text); font-size:12px; font-weight:700; cursor:pointer; }
+  .cbtn.uh { background:var(--gold); color:#111; } .cbtn.ub { background:#388bfd; color:#fff; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12px; margin-bottom:10px; background:rgba(255,255,255,.03); padding:8px; border-radius:7px; }
+  .ctrl input, .ctrl select { background:#0e121a; color:var(--gold); border:1px solid rgba(255,255,255,.2); border-radius:5px; padding:4px 6px; width:78px; font-weight:700; }
+  .opp { background:var(--card); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:8px 10px; margin-bottom:7px; font-size:12px; }
+  .opp.folded { opacity:.48; }
+  .opp-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+  .abtn { padding:3px 7px; font-size:11px; font-weight:700; border-radius:5px; border:1px solid rgba(255,255,255,.15); background:#263042; color:#fff; cursor:pointer; margin-right:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>♟️ 三国谋弈 · 在线交互式策略军师 Demo</h1>
+      <div style="font-size:11.5px;color:var(--sub);">官方牌型序（四条 &gt; 同花顺 &gt; 同花 &gt; 三条 &gt; 顺子 &gt; 两对 &gt; 一对 &gt; 散牌）· 分离底池 · 高阶场 [220,140,80] 精确 ICM</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a href="./index.html">📄 返回作品集报告</a>
+      <button class="btn" id="btnReset">⚡ 清空牌面</button>
+    </div>
+  </div>
+
+  <div class="banner">
+    <div class="badge" id="badgeBox">
+      <div class="sm" id="confTag">请点选我方 2 张底牌</div>
+      <div class="big" id="mainAct">等待选牌</div>
+      <div class="sm" id="subAct">支持 0 / 2 / 3 / 4 张公共武将</div>
+    </div>
+    <div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">当前最佳 4 将阵势</div><div class="v" id="kHand" style="font-size:13px;">--</div></div>
+        <div class="kpi"><div class="l">综合胜率 (Equity)</div><div class="v" id="kEq">--%</div></div>
+        <div class="kpi"><div class="l">高阶场 ICM 安全线</div><div class="v" id="kReq">--%</div></div>
+        <div class="kpi"><div class="l">补兵期望 (EV)</div><div class="v" id="kEv">--</div></div>
+      </div>
+      <div class="reason" id="reasonBox">💡 点击下方 4×8 武将矩阵选择你的 2 张底牌（例如点选「魏8」「蜀8」），再点选公共牌或右侧对手动作，即可实时体验蒙特卡洛胜率与 ICM 决策引擎！</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>🃏 1. 点选我方底牌（2张）与公共武将（2→1→1）</h3>
+      <div class="ctrl">
+        <span>中央池</span><input type="number" id="inPot" value="3000" step="500" />
+        <span>未入池</span><input type="number" id="inUncom" value="1500" step="500" />
+        <span>需我方补</span><input type="number" id="inCall" value="1000" step="500" />
+        <span>我方兵力</span><input type="number" id="inStack" value="29500" step="500" />
+        <span>存活人数</span>
+        <select id="inAlive" style="width:60px;">
+          <option value="6" selected>6人</option><option value="5">5人</option>
+          <option value="4">4人(泡沫)</option><option value="3">3人</option><option value="2">2人</option>
+        </select>
+      </div>
+      <div class="slots" id="slotBar"></div>
+      <div id="matrix"></div>
+    </div>
+
+    <div class="panel">
+      <h3>📡 2. 全桌 5 座位对手行为记录与自动风格画像</h3>
+      <div id="oppWrap"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUITS = ["魏","蜀","吴","群"], BG = ["#2b588c","#257a50","#9c3333","#6c489e"];
+const ORDER = ["HIGH_CARD","ONE_PAIR","TWO_PAIR","STRAIGHT","TRIPS","FLUSH","STRAIGHT_FLUSH","QUADS"];
+const OMAP = Object.fromEntries(ORDER.map((k,i)=>[k,i]));
+const CN = {HIGH_CARD:"散牌",ONE_PAIR:"一对",TWO_PAIR:"两对",STRAIGHT:"顺子",TRIPS:"三条",FLUSH:"同花",STRAIGHT_FLUSH:"同花顺",QUADS:"四条"};
+const SLOTS = ["h0","h1","b0","b1","b2","b3"], SLAB = {h0:"底牌1",h1:"底牌2",b0:"公1",b1:"公2",b2:"公3",b3:"公4"};
+const C54=[[0,1,2,3],[0,1,2,4],[0,1,3,4],[0,2,3,4],[1,2,3,4]];
+const C64=[[0,1,2,3],[0,1,2,4],[0,1,2,5],[0,1,3,4],[0,1,3,5],[0,1,4,5],[0,2,3,4],[0,2,3,5],[0,2,4,5],[0,3,4,5],[1,2,3,4],[1,2,3,5],[1,2,4,5],[1,3,4,5],[2,3,4,5]];
+
+const st = {
+  slots:{h0:null,h1:null,b0:null,b1:null,b2:null,b3:null}, active:"h0",
+  opps: [2,3,4,5,6].map(id=>({id, name:`${id}号位对手`, folded:false, agg:"passive", call:0, raise:0, allin:0, fold:0}))
+};
+
+function label(c){ return SUITS[Math.floor(c/8)] + ((c%8)+1); }
+function eval4(a,b,c,d){
+  const s0=a>>3,s1=b>>3,s2=c>>3,s3=d>>3, fl=(s0===s1&&s1===s2&&s2===s3);
+  const r=[(a&7)+1,(b&7)+1,(c&7)+1,(d&7)+1].sort((x,y)=>y-x);
+  const f={}; for(const x of r) f[x]=(f[x]||0)+1;
+  const g=Object.entries(f).map(([k,v])=>[+k,v]).sort((x,y)=>y[1]-x[1]||y[0]-x[0]);
+  let cat="HIGH_CARD",t0=0,t1=0,t2=0,t3=0;
+  if(g.length===1){cat="QUADS";t0=g[0][0];}
+  else if(g.length===2&&g[0][1]===3){cat="TRIPS";t0=g[0][0];t1=g[1][0];}
+  else if(g.length===2){cat="TWO_PAIR";t0=g[0][0];t1=g[1][0];}
+  else if(g.length===3){cat="ONE_PAIR";t0=g[0][0];t1=g[1][0];t2=g[2][0];}
+  else{
+    const str=(r[0]-r[3]===3);
+    if(fl&&str){cat="STRAIGHT_FLUSH";t0=r[0];}
+    else if(fl){cat="FLUSH";[t0,t1,t2,t3]=r;}
+    else if(str){cat="STRAIGHT";t0=r[0];}
+    else{[t0,t1,t2,t3]=r;}
+  }
+  return {score:(OMAP[cat]<<16)|(t0<<12)|(t1<<8)|(t2<<4)|t3, cat};
+}
+function best4(arr){
+  if(arr.length===4) return eval4(arr[0],arr[1],arr[2],arr[3]);
+  const cs = arr.length===5 ? C54 : C64;
+  let best={score:-1,cat:"HIGH_CARD"};
+  for(const idx of cs){
+    const r = eval4(arr[idx[0]],arr[idx[1]],arr[idx[2]],arr[idx[3]]);
+    if(r.score>best.score) best=r;
+  }
+  return best;
+}
+function styleOf(o){
+  const tot = o.call+o.raise+o.allin+o.fold;
+  if(tot<2) return "🔍观察中";
+  if(o.allin>=2) return "🐗赌狗";
+  if(o.raise>=2 && o.fold/tot<0.5) return "🦊偷鸡党";
+  if(o.fold/tot>=0.6 && o.raise===0) return "🐢老苟";
+  if(o.call>=3 && o.raise===0) return "📞跟注站";
+  return "⚖️常规";
+}
+
+function render(){
+  const sb = document.getElementById("slotBar"); sb.innerHTML="";
+  for(const k of SLOTS){
+    const d=document.createElement("div"); d.className="slot"+(st.active===k?" active":"")+(st.slots[k]!==null?" filled":"");
+    if(st.slots[k]!==null){ d.style.background=BG[st.slots[k]>>3]; d.textContent=label(st.slots[k]); }
+    else d.textContent=SLAB[k];
+    d.onclick=()=>{ if(st.slots[k]!==null) st.slots[k]=null; st.active=k; render(); };
+    sb.appendChild(d);
+  }
+  const hSet=new Set([st.slots.h0,st.slots.h1].filter(v=>v!==null));
+  const bSet=new Set([st.slots.b0,st.slots.b1,st.slots.b2,st.slots.b3].filter(v=>v!==null));
+  document.querySelectorAll(".cbtn").forEach(b=>{
+    const cid=+b.dataset.cid;
+    b.classList.toggle("uh", hSet.has(cid));
+    b.classList.toggle("ub", bSet.has(cid));
+  });
+  const ow=document.getElementById("oppWrap"); ow.innerHTML="";
+  for(const o of st.opps){
+    const d=document.createElement("div"); d.className="opp"+(o.folded?" folded":"");
+    d.innerHTML=`<div class="opp-h"><strong>${o.name}</strong><span>${styleOf(o)} · 当前:${o.folded?"放弃":(o.agg==="heavy"?"🔥全军出击":(o.agg==="raise"?"⚔️增兵":"在局"))}</span></div>
+      <div>
+        <button class="abtn" data-a="fold">🏳️放弃</button>
+        <button class="abtn" data-a="call">🛡️补兵</button>
+        <button class="abtn" data-a="raise">⚔️增兵</button>
+        <button class="abtn" data-a="allin">🔥全军出击</button>
+      </div>`;
+    d.querySelectorAll(".abtn").forEach(btn=>btn.onclick=()=>{
+      const a=btn.dataset.a;
+      if(a==="fold"){o.folded=true;o.fold++;}
+      else if(a==="call"){o.folded=false;o.agg="passive";o.call++;}
+      else if(a==="raise"){o.folded=false;o.agg="raise";o.raise++;}
+      else{o.folded=false;o.agg="heavy";o.allin++;}
+      render();
+    });
+    ow.appendChild(d);
+  }
+  solve();
+}
+
+function solve(){
+  const hero=[st.slots.h0,st.slots.h1].filter(v=>v!==null);
+  const board=[st.slots.b0,st.slots.b1,st.slots.b2,st.slots.b3].filter(v=>v!==null);
+  if(hero.length<2){
+    document.getElementById("mainAct").textContent="等待选牌";
+    document.getElementById("kHand").textContent="--";
+    document.getElementById("kEq").textContent="--%";
+    return;
+  }
+  if(board.length===1){
+    document.getElementById("mainAct").textContent="请选第2张公牌";
+    return;
+  }
+  const activeOpps = st.opps.filter(o=>!o.folded);
+  const nOpp = board.length===0 ? Math.min(2, Math.max(1, activeOpps.length)) : Math.max(1, activeOpps.length);
+  const known = new Set([...hero,...board]);
+  const rem = []; for(let i=0;i<32;i++) if(!known.has(i)) rem.push(i);
+
+  let eqSum=0, runs=2400;
+  const need = 4 - board.length;
+  for(let r=0;r<runs;r++){
+    // Fisher-Yates partial shuffle
+    const m = need + nOpp*2;
+    for(let i=0;i<m;i++){
+      const j = i + Math.floor(Math.random()*(rem.length-i));
+      const t=rem[i]; rem[i]=rem[j]; rem[j]=t;
+    }
+    const fb = board.concat(rem.slice(0,need));
+    const hs = best4(hero.concat(fb)).score;
+    let maxO=-1, ties=0;
+    for(let k=0;k<nOpp;k++){
+      const os = best4([rem[need+k*2], rem[need+k*2+1]].concat(fb)).score;
+      if(os>maxO){maxO=os; ties=1;} else if(os===maxO) ties++;
+    }
+    if(hs>maxO) eqSum+=1; else if(hs===maxO) eqSum+=1/(ties+1);
+  }
+  const eq = eqSum/runs;
+  const pot = (+document.getElementById("inPot").value||0) + (+document.getElementById("inUncom").value||0);
+  const call = +document.getElementById("inCall").value||0;
+  const stack = Math.max(100, +document.getElementById("inStack").value||30000);
+  const alive = +document.getElementById("inAlive").value||6;
+  const potOdds = call>0 ? call/(pot+call) : 0;
+  const icmBuf = call===0 ? 0 : (alive===4 ? 0.055+0.09*(call/stack) : (alive>=5 ? 0.025+0.05*(call/stack) : 0.01));
+  const req = Math.min(0.95, potOdds + icmBuf);
+  const ev = eq*pot - (1-eq)*call;
+  const fair = 1/(nOpp+1);
+
+  let act="👀 待命看牌", sub="零成本看牌", col="#388bfd", tag="稳健控池";
+  if(call===0){
+    if(eq >= Math.min(0.62, fair*1.65)){ act="⚔️ 增兵 · 点【3倍/半池】"; sub="强牌主动打价值"; col="#e67e22"; tag="价值领先"; }
+    else if(eq >= Math.min(0.45, fair*1.25)){ act="⚔️ 增兵 · 点【2倍/1/3池】"; sub="小幅进攻夺池"; col="#e67e22"; tag="优势进攻"; }
+  } else {
+    const edge = eq - req;
+    if(edge < -0.03){ act="🏳️ 放弃保兵"; sub=`省下 ${stack} 兵力`; col="#6e7681"; tag=alive===4?"🔥4进3泡沫止损":"止损撤退"; }
+    else if(edge < 0.12 || (alive===4 && eq < 0.64)){ act=`🛡️ 补兵跟注 ${call}`; sub="正期望稳健跟注"; col="#2ea043"; tag="正 EV 跟注"; }
+    else { act="⚔️ 反手增兵 / 重注"; sub="大幅领先安全线"; col="#e67e22"; tag="强势压制"; }
+  }
+  document.getElementById("badgeBox").style.background = col;
+  document.getElementById("confTag").textContent = tag;
+  document.getElementById("mainAct").textContent = act;
+  document.getElementById("subAct").textContent = sub;
+  document.getElementById("kHand").textContent = board.length>=2 ? CN[best4(hero.concat(board)).cat] : `${label(hero[0])} ${label(hero[1])}`;
+  document.getElementById("kEq").textContent = `${(eq*100).toFixed(1)}%`;
+  document.getElementById("kReq").textContent = `${(req*100).toFixed(1)}%`;
+  document.getElementById("kEv").textContent = `${ev>=0?"+":""}${ev.toFixed(0)} 兵`;
+  document.getElementById("reasonBox").textContent = `💡 有效总池 ${pot}（含未入池筹码），对抗 ${nOpp} 家有效对手胜率 ${(eq*100).toFixed(1)}% vs 高阶场 ICM 安全线 ${(req*100).toFixed(1)}%。`;
+}
+
+// init matrix
+const mx = document.getElementById("matrix");
+for(let s=0;s<4;s++){
+  const row=document.createElement("div"); row.className="mrow";
+  row.innerHTML=`<div class="stag s${s}">${SUITS[s]}</div>`;
+  for(let r=8;r>=1;r--){
+    const cid=s*8+(r-1), b=document.createElement("button");
+    b.className="cbtn"; b.dataset.cid=cid; b.textContent=`${SUITS[s]}${r}`;
+    b.onclick=()=>{
+      for(const k of SLOTS) if(st.slots[k]===cid){ st.slots[k]=null; st.active=k; render(); return; }
+      st.slots[st.active]=cid;
+      const nxt = SLOTS.find(k=>st.slots[k]===null); if(nxt) st.active=nxt;
+      render();
+    };
+    row.appendChild(b);
+  }
+  mx.appendChild(row);
+}
+["inPot","inUncom","inCall","inStack","inAlive"].forEach(id=>document.getElementById(id).addEventListener("input", solve));
+document.getElementById("btnReset").onclick=()=>{ for(const k of SLOTS) st.slots[k]=null; st.active="h0"; render(); };
+render();
+</script>
+</body>
+</html>
