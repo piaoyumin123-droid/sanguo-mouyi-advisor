@@ -1,3 +1,5 @@
+[![CI](https://github.com/piaoyumin123-droid/sanguo-mouyi-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/piaoyumin123-droid/sanguo-mouyi-advisor/actions/workflows/ci.yml)
+
 # 「三国谋弈」实时策略决策与博弈分析系统 (Three Kingdoms Strategy Advisor)
 
 > **English Overview**: A real-time strategy & game-theory decision HUD for *Three Kingdoms: Conquering the World* (Sanguo Mouyi mode), combining a macOS ScreenCaptureKit + ZNCC `<1ms` card-recognition HUD (`Swift`), a zero-dependency combinatorics/ICM engine (`Python`), and an interactive web sandbox (`demo.html`).
@@ -58,3 +60,17 @@ sanguo-mouyi-advisor/
 └── tests/
     └── test_mouyi.py          # 10 项核心组合数学与博弈逻辑单元测试
 ```
+
+
+---
+
+## Engineering Trade-offs & 踩坑复盘
+
+### 1. 牌面识别耗时优化：朴素循环 → 预归一化向量化 ZNCC
+- **现象**：初期对 32 张武将模板逐像素计算 ZNCC，单张牌匹配耗时超过 10ms，叠加 6 张牌实时轮询会拖慢 HUD 刷新。
+- **方案权衡**：放弃引入重型 OCR/CNN（模型体积大且冷启动慢），改为 **24×18 灰度 ROI 降采样 + 启动期预归一化模板矩阵**，推理期退化为一次矩阵-向量点积。
+- **可复现 Benchmark**：运行 `python benchmarks/zncc_benchmark.py`（已接入 GitHub Actions CI 自动执行），可在 CI 日志中直接查看 32 模板朴素循环 vs 向量化 ZNCC 的实测单卡耗时与加速比。
+
+### 2. macOS Retina 2x 缩放下的窗口截屏坐标偏移
+- **现象**：`CGWindowListCreateImage` 返回的物理像素尺寸为逻辑坐标的 2 倍，直接按逻辑坐标裁剪 ROI 会偏出牌区。
+- **修复**：在 Swift 端动态读取目标窗口所在屏幕的 `backingScaleFactor`，所有 ROI 锚点均以窗口相对比例存储并在裁剪前统一乘以缩放因子。
