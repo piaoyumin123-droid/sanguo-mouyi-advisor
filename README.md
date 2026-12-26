@@ -3,7 +3,7 @@
 > **English Overview**: A real-time strategy & game-theory decision HUD for *Three Kingdoms: Conquering the World* (Sanguo Mouyi mode), combining a macOS ScreenCaptureKit + ZNCC `<1ms` card-recognition HUD (`Swift`), a zero-dependency combinatorics/ICM engine (`Python`), and an interactive web sandbox (`demo.html`).
 
 > **个人作品集项目｜0→1 独立产品设计与 Coding Agent 协同落地**  
-> **作者**：Developer（Independent Developer）｜**邮箱**：`contact@example.com`｜**微信**：`your_wechat_id`
+> **作者**：Dawang｜**邮箱**：`piaoyumin123@gmail.com`
 
 ---
 
