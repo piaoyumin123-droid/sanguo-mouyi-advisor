@@ -2,6 +2,8 @@
 
 # 「三国谋弈」实时策略决策与博弈分析系统 (Three Kingdoms Strategy Advisor)
 
+🚀 **[在线交互沙盒 (Live Sandbox)](https://piaoyumin123-droid.github.io/sanguo-mouyi-advisor/demo.html)** · 📄 **[在线作品集详情页](https://piaoyumin123-droid.github.io/sanguo-mouyi-advisor/)**
+
 > **English Overview**: A real-time strategy & game-theory decision HUD for *Three Kingdoms: Conquering the World* (Sanguo Mouyi mode), combining a macOS ScreenCaptureKit + ZNCC `<1ms` card-recognition HUD (`Swift`), a zero-dependency combinatorics/ICM engine (`Python`), and an interactive web sandbox (`demo.html`).
 
 > **个人作品集项目｜0→1 独立产品设计与 Coding Agent 协同落地**  
